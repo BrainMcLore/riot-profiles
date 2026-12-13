@@ -6,6 +6,12 @@ LANGUAGES = {'ru': 'Русский', 'en': 'English', 'uk': 'Українськ�
 
 # Each row is Russian / English / Ukrainian / European Portuguese.
 ROWS = [
+('Плавность 540p ▾', 'Smooth 540p ▾', 'Плавність 540p ▾', 'Fluidez 540p ▾'),
+('Графика: авто ▾', 'Graphics: Auto ▾', 'Графіка: авто ▾', 'Gráficos: Auto ▾'),
+('Видеокарта ▾', 'Hardware GPU ▾', 'Відеокарта ▾', 'GPU física ▾'),
+('Экономный ▾', 'Low resource ▾', 'Економний ▾', 'Poupança ▾'),
+('Совместимость ▾', 'Compatibility ▾', 'Сумісність ▾', 'Compatibilidade ▾'),
+('Режим изменится после перезапуска Android.', 'Restart Android to switch modes.', 'Перезапусти Android для зміни режиму.', 'Reinicia o Android para mudar de modo.'),
 ('Отмена', 'Cancel', 'Скасувати', 'Cancelar'),
 ('Сохранить', 'Save', 'Зберегти', 'Guardar'),
 ('НЕОФИЦИАЛЬНЫЙ ПРОЕКТ  •  v', 'UNOFFICIAL PROJECT  •  v', 'НЕОФІЦІЙНИЙ ПРОЄКТ  •  v', 'PROJETO NÃO OFICIAL  •  v'),
@@ -64,7 +70,7 @@ ROWS = [
 ('Эмулятор не запустился. Смотри emulator.log в папке профиля.', 'The emulator failed to start. Check emulator.log in the profile folder.', 'Емулятор не запустився. Перевір emulator.log у папці профілю.', 'Não foi possível iniciar o emulador. Consulta emulator.log na pasta do perfil.'),
 ('Запуск затянулся. Подожди и повтори — данные профиля сохранены.', 'Startup is taking longer than expected. Wait and try again; profile data is safe.', 'Запуск триває довше, ніж очікувалося. Зачекай і повтори — дані профілю збережено.', 'O arranque está a demorar mais do que o previsto. Aguarda e tenta novamente; os dados do perfil estão guardados.'),
 ('Порт занят другим устройством. Команда не отправлена.', 'Another device is using this port. No command was sent.', 'Порт зайнятий іншим пристроєм. Команду не надіслано.', 'A porta está a ser utilizada por outro dispositivo. O comando não foi enviado.'),
-('Android ещё не загрузился. Смотри журнал профиля; попробуй холодный запуск.', 'Android has not finished booting. Check the profile log or try a cold boot.', 'Android ще не завантажився. Перевір журнал профілю або спробуй холодний запуск.', 'O Android ainda não terminou o arranque. Consulta o registo do perfil ou tenta um arranque a frio.'),
+('Android не отвечает. Закрой окно Android и выбери «Холодный запуск».', 'Android has not finished booting. Check the profile log or try a cold boot.', 'Android ще не завантажився. Перевір журнал профілю або спробуй холодний запуск.', 'O Android ainda não terminou o arranque. Consulta o registo do perfil ou tenta um arranque a frio.'),
 ('Открой Riot Mobile или Google Play вручную внутри Android.', 'Open Riot Mobile or Google Play manually inside Android.', 'Відкрий Riot Mobile або Google Play вручну в Android.', 'Abre o Riot Mobile ou o Google Play manualmente no Android.'),
 ('Не удалось закрыть профиль. Закрой окно Android крестиком.', 'Could not close the profile. Use the Android window’s close button.', 'Не вдалося закрити профіль. Закрий вікно Android кнопкою закриття.', 'Não foi possível fechar o perfil. Usa o botão de fechar da janela do Android.'),
 ('Необходимо принять лицензии скачиваемых компонентов Google.', 'Accept the Google component licences before downloading.', 'Потрібно прийняти ліцензії компонентів Google перед завантаженням.', 'É necessário aceitar as licenças dos componentes da Google antes da transferência.'),

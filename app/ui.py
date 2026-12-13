@@ -12,6 +12,10 @@ MUTED = '#979ba4'
 RED = '#d93643'
 
 
+MODE_LABELS = {'smooth': 'Плавность 540p ▾', 'auto': 'Графика: авто ▾', 'host': 'Видеокарта ▾',
+               'eco': 'Экономный ▾', 'software': 'Совместимость ▾'}
+
+
 class Launcher(tk.Tk):
     def destroy(self):
         # Language changes recreate the root. Cancel timers before removing
@@ -55,6 +59,14 @@ class Launcher(tk.Tk):
         self.button(top, i18n.LANGUAGES[self.t.language] + '  ▾', self.change_language).pack(side='right', padx=(12, 0))
         tk.Label(top, text=self.t('НЕОФИЦИАЛЬНЫЙ ПРОЕКТ  •  v') + core.VERSION, bg=BG, fg=MUTED,
                  font=('Segoe UI', 9)).pack(side='right')
+        self.mode = tk.StringVar(value=self.t(MODE_LABELS[core.performance_mode(paths)]))
+        menu = tk.Menubutton(top, textvariable=self.mode, bg=PANEL, fg=TEXT, padx=14, pady=10,
+                             activebackground='#343740', activeforeground=TEXT, cursor='hand2')
+        options = tk.Menu(menu, tearoff=False, bg=PANEL, fg=TEXT)
+        for key, label in MODE_LABELS.items():
+            options.add_command(label=self.t(label), command=lambda k=key: self.guarded(lambda: self.set_mode(k)))
+        menu.configure(menu=options)
+        menu.pack(side='left', padx=18)
         main = tk.Frame(self, bg=BG)
         main.pack(fill='both', expand=True, padx=24)
         left = tk.Frame(main, bg=PANEL, width=260, padx=16, pady=20)
@@ -158,6 +170,11 @@ class Launcher(tk.Tk):
         dialog.lift()
         self.wait_window(dialog)
         return bool(result)
+
+    def set_mode(self, mode):
+        core.atomic_json(self.paths.root / 'performance.json', {'mode': mode})
+        self.mode.set(self.t(MODE_LABELS[mode]))
+        self.status.set(self.t('Режим изменится после перезапуска Android.'))
 
     def change_language(self):
         if self.busy:
@@ -299,6 +316,8 @@ class Launcher(tk.Tk):
                     core.open_riot(self.paths, profile, port)
                     self.say(self.t('Открыт Riot Mobile или его страница в Google Play.'))
                 else:
+                    self.say(self.t('Дожидаюсь Android. Первый запуск может занять несколько минут…'))
+                    core.open_riot(self.paths, profile, port, launch=False)
                     self.say(self.t('Открыт профиль «{name}». Для переключения выбери другой слева и нажми «Запустить».', name=profile['name']))
             self.work(action)
 

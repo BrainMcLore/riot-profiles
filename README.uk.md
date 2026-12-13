@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/BrainMcLore/riot-profiles/releases/latest"><img src="https://img.shields.io/github/v/release/BrainMcLore/riot-profiles?style=flat-square&amp;color=d93643" alt="Latest release" /></a>
-  <a href="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml"><img src="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml/badge.svg?branch=v0.2.0" alt="Build and release" /></a>
+  <a href="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml"><img src="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml/badge.svg?branch=v0.3.0" alt="Build and release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8292a2?style=flat-square" alt="MIT" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-405a88?style=flat-square" alt="Windows 10 / 11 x64" />
 </p>
@@ -44,7 +44,7 @@
 1. Завантаж **[RiotProfiles-Setup.exe](https://github.com/BrainMcLore/riot-profiles/releases/latest/download/RiotProfiles-Setup.exe)** і запусти його.
 2. Вибери мову, прочитай ліцензії компонентів Google та прийми їх для встановлення Android (~2 ГБ завантаження).
 3. Натисни **«Додати профіль»**, введи назву та натисни **«Запустити»**.
-4. Усередині Android увійди в Google Play і встанови **Riot Mobile від Riot Games**.
+4. Усередині Android увійди в Google Play і встанови **Riot Mobile від Riot Games**. Запусти цей профіль ще раз або зупини його в лаунчері, щоб зберегти APK на комп’ютері. Під час першого запуску нового профілю лаунчер спробує встановити застосунок із кешу. Якщо не вдасться, відкриється Google Play.
 5. Увійди у свій Riot-акаунт в офіційному застосунку. Для кожного нового профілю потрібен окремий вхід.
 
 Для готового EXE не потрібні Python, Android Studio та права адміністратора.
@@ -151,4 +151,4 @@ GitHub Actions перевіряє pull requests і збирає реліз пі�
 Це **неофіційний проєкт спільноти**, не пов’язаний із Riot Games чи Google.
 Вхід у Riot Mobile, MFA, QR-коди та сповіщення в емуляторі можуть працювати інакше,
 ніж на телефоні. Сумісність і швидший запуск порівняно з іншими емуляторами не гарантуються.
-Для сумісності використовується програмна графіка без Vulkan. EXE поки без цифрового підпису.
+За замовчуванням графіка добирається автоматично. EXE поки без цифрового підпису.

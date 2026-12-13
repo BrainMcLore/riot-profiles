@@ -36,8 +36,10 @@ def main():
         return
     if args.profile:
         profile = core.Profiles(paths).get(args.profile)
-        core.start_profile(paths, profile, args.cold)
+        port, started = core.start_profile(paths, profile, args.cold)
         windows.focus_profile(profile['id'])
+        if started:
+            core.open_riot(paths, profile, port, launch=False)
         return
     # A setup binary is the same auditable program, not a separate closed installer.
     setup = args.setup or 'setup' in os.path.basename(sys.executable).lower()

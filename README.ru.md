@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/BrainMcLore/riot-profiles/releases/latest"><img src="https://img.shields.io/github/v/release/BrainMcLore/riot-profiles?style=flat-square&amp;color=d93643" alt="Latest release" /></a>
-  <a href="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml"><img src="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml/badge.svg?branch=v0.2.0" alt="Build and release" /></a>
+  <a href="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml"><img src="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml/badge.svg?branch=v0.3.0" alt="Build and release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8292a2?style=flat-square" alt="MIT" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-405a88?style=flat-square" alt="Windows 10 / 11 x64" />
 </p>
@@ -44,7 +44,7 @@
 1. Скачай **[RiotProfiles-Setup.exe](https://github.com/BrainMcLore/riot-profiles/releases/latest/download/RiotProfiles-Setup.exe)** и запусти его.
 2. Выбери язык, прочитай лицензии компонентов Google и прими их для установки Android (~2 ГБ загрузки).
 3. Нажми **«Добавить профиль»**, задай название и нажми **«Запустить»**.
-4. В Android войди в Google Play и установи **Riot Mobile от Riot Games**.
+4. В Android войди в Google Play и установи **Riot Mobile от Riot Games**. Повторно запусти этот профиль или останови его через лаунчер, чтобы сохранить APK на компьютере. При первом запуске нового профиля лаунчер попробует установить приложение из кэша. Если не получится, откроется Google Play.
 5. Войди в Riot-аккаунт внутри официального приложения. Для каждого нового профиля вход отдельный.
 
 Для готового EXE не нужны Python, Android Studio и права администратора.
@@ -152,4 +152,4 @@ GitHub Actions проверяет pull requests и собирает релиз �
 Это **неофициальный проект сообщества**, не связанный с Riot Games или Google.
 Вход Riot Mobile, MFA, QR-коды и уведомления в эмуляторе могут работать иначе, чем
 на телефоне. Совместимость и ускорение относительно других эмуляторов не гарантируются.
-Для совместимости используется программная графика без Vulkan. EXE пока без цифровой подписи.
+По умолчанию графика подбирается автоматически. EXE пока без цифровой подписи.

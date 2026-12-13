@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/BrainMcLore/riot-profiles/releases/latest"><img src="https://img.shields.io/github/v/release/BrainMcLore/riot-profiles?style=flat-square&amp;color=d93643" alt="Latest release" /></a>
-  <a href="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml"><img src="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml/badge.svg?branch=v0.2.0" alt="Build and release" /></a>
+  <a href="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml"><img src="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml/badge.svg?branch=v0.3.0" alt="Build and release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8292a2?style=flat-square" alt="MIT" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-405a88?style=flat-square" alt="Windows 10 / 11 x64" />
 </p>
@@ -44,7 +44,7 @@ CPU and available emulator ports. Existing emulators are not imported or modifie
 1. Download **[RiotProfiles-Setup.exe](https://github.com/BrainMcLore/riot-profiles/releases/latest/download/RiotProfiles-Setup.exe)** and run it.
 2. Choose a language, read the Google component licences and accept them to install Android (~2 GB download).
 3. Click **Add profile**, give it a name, then click **Launch**.
-4. Inside Android, sign in to Google Play and install **Riot Mobile by Riot Games**.
+4. Inside Android, sign in to Google Play and install **Riot Mobile by Riot Games**. Launch that profile again or stop it through the launcher to cache the APKs locally. New profiles try to install them on first boot and open Google Play if needed. Each account signs in separately.
 5. Sign in to your Riot account inside the official app. Each new profile needs its own sign-in.
 
 The ready-made EXE does not require Python, Android Studio or administrator rights.
@@ -151,5 +151,4 @@ components keep their own licences: [Third-party notices](THIRD_PARTY.md).
 
 This is an **unofficial community project**, not affiliated with Riot Games or Google.
 Riot Mobile sign-in, MFA, QR codes and notifications may behave differently in an emulator.
-Compatibility and faster startup than other emulators are not guaranteed. Software graphics
-without Vulkan are used for compatibility. Release binaries are currently unsigned.
+Compatibility and faster startup than other emulators are not guaranteed. Graphics selection is automatic by default. Release binaries are currently unsigned.

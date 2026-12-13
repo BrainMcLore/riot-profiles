@@ -9,7 +9,7 @@ import subprocess
 import time
 import uuid
 
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 AVD_PREFIX = 'rp_'
 ADB_PORT = 5041
 IMAGE = 'system-images/android-33/google_apis_playstore/x86_64'
@@ -118,6 +118,7 @@ class Profiles:
                 raise ValueError('Профиль с таким названием уже существует.')
             profile = {'id': uuid.uuid4().hex, 'name': name}
             self.initialize(profile)
+            (self.avd(profile) / 'install-mobile.pending').touch()
             self.save(profiles + [profile])
             return profile
 
@@ -175,7 +176,7 @@ hw.lcd.width=720
 hw.lcd.height=1280
 hw.lcd.density=320
 hw.gpu.enabled=yes
-hw.gpu.mode=software
+hw.gpu.mode=auto
 hw.keyboard=yes
 hw.mainKeys=no
 hw.camera.back=virtualscene
@@ -277,6 +278,62 @@ def process_alive(pid):
         kernel.CloseHandle(handle)
 
 
+MODES = ('smooth', 'auto', 'host', 'eco', 'software')
+
+
+def performance_mode(paths):
+    try:
+        mode = (paths.root / 'performance.json').read_text(encoding='utf-8')
+        value = json.loads(mode)['mode']
+        return value if value in MODES else 'auto'
+    except (OSError, KeyError, ValueError, TypeError):
+        return 'auto'
+
+
+def available_ram():
+    import ctypes
+    class Memory(ctypes.Structure):
+        _fields_ = [('size', ctypes.c_uint32), ('load', ctypes.c_uint32),
+                    ('total', ctypes.c_uint64), ('free', ctypes.c_uint64),
+                    ('other', ctypes.c_uint64 * 5)]
+    info = Memory()
+    info.size = ctypes.sizeof(info)
+    if os.name == 'nt' and ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(info)):
+        return info.total >> 20, info.free >> 20
+    return 8192, 4096
+
+
+def budget(mode, threads, total, free, active):
+    # Keep a share for Windows. Avoid a different Quick Boot configuration
+    # on every launch due to small changes in available memory.
+    if mode == 'software':
+        return 'software', 2, 3072
+    gpu = 'host' if mode != 'eco' else 'auto'
+    if mode == 'eco' or total < 10000 or free < 4096 or active >= 2:
+        return gpu, 2, 2048
+    cores = min(4, max(2, threads // (2 * (active + 1))))
+    ram = 3072 if total >= 14000 and free >= 5500 else 2560
+    return gpu, cores, ram
+
+
+def performance(paths):
+    active = 0
+    for runtime in paths.avds.glob('rp_*.avd/launcher-runtime.json'):
+        try:
+            port = json.loads(runtime.read_text(encoding='utf-8'))['port']
+            if port in range(5554, 5683, 2) and port_open(port):
+                active += 1
+        except (OSError, KeyError, ValueError, TypeError):
+            continue
+    mode = performance_mode(paths)
+    gpu, cores, memory = budget(mode, os.cpu_count() or 2, *available_ram(), active)
+    if mode in ('auto', 'smooth') and os.name == 'nt':
+        import ctypes
+        if ctypes.windll.user32.GetSystemMetrics(0x1000):  # SM_REMOTESESSION
+            gpu = 'auto'
+    return gpu, cores, memory
+
+
 def start_profile(paths, profile, cold=False):
     if not sdk_ready(paths):
         raise RuntimeError('Сначала установи компоненты Android через кнопку «Установить Android».')
@@ -289,22 +346,51 @@ def start_profile(paths, profile, cold=False):
         # Emulator cannot create its feature-lock file if this parent is missing.
         (paths.data / 'android').mkdir(parents=True, exist_ok=True)
         port = free_emulator_port()
-        args = [str(paths.sdk / 'emulator/emulator.exe'), '-avd', AVD_PREFIX + profile['id'],
-                '-port', str(port), '-gpu', 'software', '-feature', '-Vulkan', '-no-metrics',
-                '-no-boot-anim', '-netdelay', 'none', '-netspeed', 'full']
-        if cold:
-            args.append('-no-snapshot-load')
-        with (profiles.avd(profile) / 'emulator.log').open('ab') as log:
-            proc = subprocess.Popen(args, env=environment(paths), stdout=log, stderr=log,
-                                    creationflags=CREATE_NO_WINDOW)
-        atomic_json(runtime_path(paths, profile), {'port': port, 'pid': proc.pid, 'started': time.time()})
-        # Keep the launch lock until the emulator has claimed its port.
-        for _ in range(100):
-            if port_open(port):
-                return port, True
-            if proc.poll() is not None:
-                raise RuntimeError('Эмулятор не запустился. Смотри emulator.log в папке профиля.')
-            time.sleep(0.1)
+        mode = performance_mode(paths)
+        try:
+            runtime = json.loads(runtime_path(paths, profile).read_text(encoding='utf-8'))
+            previous = runtime.get('spec')
+        except (OSError, ValueError, AttributeError):
+            runtime, previous = {}, None
+        gpu, cores, memory = performance(paths)
+        last_mode = runtime.get('mode', 'auto')
+        compatible = last_mode == mode or (last_mode in ('auto', 'smooth') and mode in ('auto', 'smooth'))
+        if (not cold and compatible
+                and isinstance(previous, list) and len(previous) == 3
+                and previous[0] == gpu and previous[1] in (2, 3, 4)
+                and previous[2] in (2048, 2560, 3072)):
+            # Normal RAM fluctuations must not invalidate the saved VM.
+            cores, memory = previous[1:]
+        try:
+            adb(paths, 'start-server', timeout=4)
+        except (OSError, subprocess.TimeoutExpired):
+            pass  # Android can still launch without the control channel.
+        modes = [gpu]
+        if mode in ('auto', 'smooth') and gpu != 'software':
+            modes.append('software')
+        for renderer in modes:
+            spec = [renderer, cores, memory]
+            args = [str(paths.sdk / 'emulator/emulator.exe'), '-avd', AVD_PREFIX + profile['id'],
+                    '-port', str(port), '-gpu', renderer, '-cores', str(cores), '-memory', str(memory),
+                    '-feature', '-Vulkan', '-no-metrics', '-no-boot-anim', '-netdelay', 'none', '-netspeed', 'full']
+            if cold or previous != spec:
+                args.append('-no-snapshot-load')
+            with (profiles.avd(profile) / 'emulator.log').open('ab') as log:
+                log.write(f'\nRiot Profiles: GPU={renderer} CPU={cores} RAM={memory} MiB\n'.encode())
+                proc = subprocess.Popen(args, env=environment(paths), stdout=log, stderr=log,
+                                        creationflags=CREATE_NO_WINDOW)
+            atomic_json(runtime_path(paths, profile), {'port': port, 'pid': proc.pid, 'started': time.time(), 'spec': spec, 'mode': mode})
+            # Retry only once and only after the previous process exited before binding.
+            for _ in range(100):
+                if port_open(port):
+                    return port, True
+                if proc.poll() is not None:
+                    if renderer != modes[-1] and not port_open(port + 1):
+                        break
+                    raise RuntimeError('Эмулятор не запустился. Смотри emulator.log в папке профиля.')
+                time.sleep(0.1)
+            else:
+                break
         raise RuntimeError('Запуск затянулся. Подожди и повтори — данные профиля сохранены.')
 
 
@@ -323,11 +409,61 @@ def wait_ready(paths, profile, port, timeout=240):
         except subprocess.TimeoutExpired:
             pass
         time.sleep(2)
-    raise RuntimeError('Android ещё не загрузился. Смотри журнал профиля; попробуй холодный запуск.')
+    raise RuntimeError('Android не отвечает. Закрой окно Android и выбери «Холодный запуск».')
 
 
-def open_riot(paths, profile, port):
-    serial = wait_ready(paths, profile, port)
+def prepare_display(paths, profile, port):
+    import re
+    serial = wait_ready(paths, profile, port, timeout=90)
+    saved = Profiles(paths).avd(profile) / 'display-original.json'
+    smooth = performance_mode(paths) == 'smooth'
+    if not smooth and not saved.exists():
+        return serial
+
+    def shell(*args):
+        reply = adb(paths, '-s', serial, 'shell', *args)
+        if reply.returncode or reply.stderr.strip():
+            raise RuntimeError('Android display settings unavailable')
+        return reply.stdout.decode(errors='replace').strip()
+
+    keys = ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale')
+    if smooth and not saved.exists():
+        original = {}
+        for key in ('size', 'density'):
+            response = shell('wm', key)
+            if 'Physical' not in response:
+                raise RuntimeError('Android display settings unavailable')
+            original[key] = response.split('Override')[-1].split(':')[-1].strip() if 'Override' in response else 'reset'
+        for key in keys:
+            original[key] = shell('settings', 'get', 'global', key)
+        atomic_json(saved, original)
+    values = json.loads(saved.read_text(encoding='utf-8'))
+    if smooth:
+        values = dict.fromkeys(keys, '0.5')
+        values.update(size='540x960', density='240')
+    for key in ('size', 'density', *keys):
+        pattern = {'size': r'reset|[0-9]+x[0-9]+', 'density': r'reset|[0-9]+'}.get(key, r'null|[0-9]+(?:[.][0-9]+)?')
+        if not re.fullmatch(pattern, values[key]):
+            raise RuntimeError('Invalid display settings')
+    for key in ('size', 'density'):
+        if not smooth or not shell('wm', key).endswith(values[key]):
+            shell('wm', key, values[key])
+    for key in keys:
+        if values[key] == 'null':
+            shell('settings', 'delete', 'global', key)
+        else:
+            shell('settings', 'put', 'global', key, values[key])
+    if not smooth:
+        saved.unlink()
+    return serial
+
+
+def open_riot(paths, profile, port, launch=True):
+    from .mobile import sync
+    serial = prepare_display(paths, profile, port)
+    needs_play = sync(paths, profile, serial)
+    if not launch and not needs_play:
+        return
     installed = adb(paths, '-s', serial, 'shell', 'pm', 'path', PACKAGE)
     if installed.stdout.startswith(b'package:'):
         args = ['shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1']
@@ -344,7 +480,8 @@ def stop_profile(paths, profile):
         return False
     # Verify the identity again; never stop unrelated emulators.
     serial = wait_ready(paths, profile, port, timeout=15)
-    del serial
+    from .mobile import sync
+    sync(paths, profile, serial, stopping=True)
     result = adb(paths, '-s', f'emulator-{port}', 'emu', 'kill', timeout=30)
     if result.returncode:
         raise RuntimeError('Не удалось закрыть профиль. Закрой окно Android крестиком.')

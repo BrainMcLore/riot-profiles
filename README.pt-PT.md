@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/BrainMcLore/riot-profiles/releases/latest"><img src="https://img.shields.io/github/v/release/BrainMcLore/riot-profiles?style=flat-square&amp;color=d93643" alt="Latest release" /></a>
-  <a href="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml"><img src="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml/badge.svg?branch=v0.2.0" alt="Build and release" /></a>
+  <a href="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml"><img src="https://github.com/BrainMcLore/riot-profiles/actions/workflows/release.yml/badge.svg?branch=v0.3.0" alt="Build and release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8292a2?style=flat-square" alt="MIT" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-405a88?style=flat-square" alt="Windows 10 / 11 x64" />
 </p>
@@ -44,7 +44,7 @@ da RAM, do processador e das portas disponíveis. Os emuladores existentes não 
 1. Transfere **[RiotProfiles-Setup.exe](https://github.com/BrainMcLore/riot-profiles/releases/latest/download/RiotProfiles-Setup.exe)** e executa-o.
 2. Escolhe um idioma, lê as licenças dos componentes da Google e aceita-as para instalar o Android (~2 GB de transferência).
 3. Clica em **«Adicionar perfil»**, dá-lhe um nome e clica em **«Iniciar»**.
-4. No Android, inicia sessão no Google Play e instala o **Riot Mobile da Riot Games**.
+4. No Android, inicia sessão no Google Play e instala o **Riot Mobile da Riot Games**. Volta a iniciar esse perfil ou para-o no lançador para guardar os APKs no computador. No primeiro arranque de um novo perfil, o lançador tenta instalar a aplicação a partir da cache. Se falhar, abre o Google Play.
 5. Inicia sessão na tua conta Riot dentro da aplicação oficial. Cada novo perfil requer o seu próprio início de sessão.
 
 O EXE pronto a usar não requer Python, Android Studio nem permissões de administrador.
@@ -152,5 +152,5 @@ de terceiros mantêm as respetivas licenças: [avisos e marcas registadas](THIRD
 Este é um **projeto não oficial da comunidade**, sem afiliação à Riot Games ou à Google.
 O início de sessão no Riot Mobile, a MFA, os códigos QR e as notificações podem funcionar
 de forma diferente num emulador. Não são garantidas compatibilidade nem maior rapidez
-face a outros emuladores. Para compatibilidade, utiliza-se renderização por software sem Vulkan.
+face a outros emuladores. Por predefinição, a seleção da placa gráfica é automática.
 Os executáveis ainda não têm assinatura digital.
