@@ -1,0 +1,37 @@
+[package]
+name = "riot-profiles"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+description = "Native Windows launcher for isolated Riot Mobile profiles"
+
+[lib]
+name = "riot_profiles"
+path = "src/lib.rs"
+
+[[bin]]
+name = "RiotProfiles"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "=0.31.1", default-features = false, features = ["default_fonts", "glow"] }
+image = { version = "=0.25.10", default-features = false, features = ["png", "ico"] }
+rfd = { version = "=0.15.4", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "=0.10.9"
+getrandom = "=0.2.17"
+tempfile = "=3.27.0"
+ureq = "=2.12.1"
+xml-rs = "=0.8.29"
+zip = { version = "=2.6.1", default-features = false, features = ["deflate"] }
+windows = { version = "=0.62.2", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell"] }
+windows-sys = { version = "=0.61.2", features = [
+  "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security",
+  "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_System_Threading",
+  "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging"
+] }
+
+[profile.release]
+strip = "symbols"
